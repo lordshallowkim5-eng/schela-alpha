@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Game</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+}
+
+/* Container */
+.game{
+    position:relative;
+    text-align:center;
+}
+
+/* Canvas */
+canvas{
+    background:#0b1220;
+    border:6px solid lime;
+    border-radius:18px;
+    box-shadow:0 0 25px lime;
+}
+
+/* Score */
+#score{
+    color:white;
+    font-size:20px;
+    margin-bottom:10px;
+}
+
+/* Start button overlay */
+#startBtn{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    
+    padding:15px 40px;
+    font-size:20px;
+    font-weight:bold;
+
+    background:linear-gradient(45deg,lime,green);
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+
+    box-shadow:0 0 20px lime;
+    transition:0.3s;
+}
+
+#startBtn:hover{
+    transform:translate(-50%,-50%) scale(1.1);
+    box-shadow:0 0 35px lime;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div id="score">Score: 0</div>
+
+    <canvas id="myCanvas" width="800" height="500"></canvas>
+
+    <button id="startBtn">▶ START GAME</button>
+
+</div>
+
+<script>
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+const startBtn = document.getElementById("startBtn");
+const scoreText = document.getElementById("score");
+
+const box = 25;
+
+let snake, food, direction, score, game;
+
+// Reset game
+function init(){
+    snake = [{x:200,y:200}];
+    food = randomFood();
+    direction = "RIGHT";
+    score = 0;
+    scoreText.innerHTML = "Score: 0";
+}
+
+// Random food
+function randomFood(){
+    return {
+        x: Math.floor(Math.random()* (canvas.width/box))*box,
+        y: Math.floor(Math.random()* (canvas.height/box))*box
+    };
+}
+
+// Controls
+document.addEventListener("keydown",(e)=>{
+    if(e.key==="ArrowUp" && direction!=="DOWN") direction="UP";
+    if(e.key==="ArrowDown" && direction!=="UP") direction="DOWN";
+    if(e.key==="ArrowLeft" && direction!=="RIGHT") direction="LEFT";
+    if(e.key==="ArrowRight" && direction!=="LEFT") direction="RIGHT";
+});
+
+// Start button
+startBtn.addEventListener("click",()=>{
+    startBtn.classList.add("hidden");
+    init();
+    game = setInterval(draw, 90);
+});
+
+// Game loop
+function draw(){
+
+    ctx.fillStyle="#0b1220";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Snake
+    for(let i=0;i<snake.length;i++){
+        ctx.fillStyle = i===0 ? "lime" : "green";
+        ctx.fillRect(snake[i].x,snake[i].y,box,box);
+    }
+
+    // Food
+    ctx.fillStyle="red";
+    ctx.fillRect(food.x,food.y,box,box);
+
+    let headX = snake[0].x;
+    let headY = snake[0].y;
+
+    if(direction==="UP") headY-=box;
+    if(direction==="DOWN") headY+=box;
+    if(direction==="LEFT") headX-=box;
+    if(direction==="RIGHT") headX+=box;
+
+    // Eat food
+    if(headX===food.x && headY===food.y){
+        score++;
+        scoreText.innerHTML="Score: "+score;
+        food = randomFood();
+    }else{
+        snake.pop();
+    }
+
+    let newHead = {x:headX,y:headY};
+
+    // Game over
+    if(
+        headX<0 || headY<0 ||
+        headX>=canvas.width ||
+        headY>=canvas.height
+    ){
+        clearInterval(game);
+        startBtn.classList.remove("hidden");
+        startBtn.innerHTML="🔁 RESTART";
+        return;
+    }
+
+    snake.unshift(newHead);
+}
+</script>
+
+</body>
+</html>
